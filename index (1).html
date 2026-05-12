@@ -1,0 +1,327 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Yupanqui — Plantel</title>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+<style>
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+body{background:#0f172a;color:#f1f5f9;font-family:system-ui,sans-serif;padding:12px;max-width:600px;margin:0 auto}
+
+/* HEADER */
+h1{text-align:center;color:#f59e0b;font-size:22px;margin-bottom:2px}
+.subtitle{text-align:center;color:#94a3b8;font-size:12px;margin-bottom:10px}
+.badges{display:flex;flex-direction:column;gap:5px;margin-bottom:14px}
+.badge{padding:6px 10px;border-radius:8px;font-size:12px;font-weight:700;background:#1e293b;border:1px solid #334155;text-align:center}
+.win{color:#22c55e}.loss{color:#ef4444}
+
+/* TABS */
+.tabs{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:14px}
+.tab{background:#1e293b;color:#94a3b8;border:1px solid #334155;border-radius:10px;padding:12px;font-weight:700;cursor:pointer;font-size:14px;text-align:center}
+.tab.active{background:#f59e0b;color:#000;border-color:#f59e0b}
+
+/* SECTIONS */
+.section{display:none}.section.active{display:block}
+
+/* CARDS */
+.card{background:#1e293b;border:2px solid #334155;border-radius:14px;padding:14px;cursor:pointer;margin-bottom:10px;active:opacity:.85}
+.card.open{border-color:#3b82f6;background:#1a2f4a}
+.card.me{border-color:#4338ca;background:#1a1f35}
+.card-top{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:10px}
+.player-name{font-weight:700;font-size:16px}
+.player-name.me{color:#c7d2fe}
+.player-pos{font-size:12px;color:#94a3b8;margin-top:2px}
+.trend{border-radius:8px;padding:4px 10px;font-size:12px;font-weight:700;white-space:nowrap}
+.up{background:#14532d;color:#4ade80}
+.down{background:#7f1d1d;color:#fca5a5}
+.mixed{background:#1c1917;color:#fcd34d}
+
+/* PTS ROW */
+.pts-row{display:flex;align-items:center;gap:6px;margin-bottom:8px}
+.pts-box{flex:1;text-align:center;background:#0f172a;border-radius:8px;padding:6px 4px}
+.pts-lbl{font-size:10px;color:#64748b;margin-bottom:2px}
+.pts-num{font-size:20px;font-weight:800}
+.hi{color:#22c55e}.mid{color:#f59e0b}.lo{color:#ef4444}.na{color:#475569}
+.note{font-size:12px;color:#94a3b8;line-height:1.5;padding:8px;background:#0f172a;border-radius:8px}
+
+/* DETAIL */
+.detail{display:none;margin-top:4px;margin-bottom:10px}
+.detail.open{display:block}
+.detail-inner{background:#0d1e35;border:1px solid #1e3a5f;border-radius:14px;padding:14px}
+.detail-name{font-size:18px;font-weight:800;color:#f59e0b;margin-bottom:12px}
+
+/* STAT PILLS */
+.stat-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-bottom:14px}
+.stat-pill{background:#0f172a;border-radius:10px;padding:8px 6px;text-align:center}
+.stat-pill .lbl{font-size:10px;color:#64748b;margin-bottom:3px}
+.stat-pill .val{font-size:16px;font-weight:700}
+
+/* GAME ROWS */
+.game-row{background:#0f1f38;border-radius:10px;padding:10px 12px;margin-bottom:6px}
+.game-row-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:6px}
+.game-name{font-size:11px;font-weight:700}
+.game-pts{font-size:20px;font-weight:800}
+.game-stats{display:grid;grid-template-columns:repeat(4,1fr);gap:4px}
+.gs{text-align:center}
+.gs .gl{font-size:9px;color:#64748b}
+.gs .gv{font-size:13px;font-weight:600}
+
+/* CHARTS */
+.chart-section{margin-bottom:14px}
+.chart-lbl{font-size:11px;color:#94a3b8;text-transform:uppercase;letter-spacing:1px;margin-bottom:6px}
+.chart-pair{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:14px}
+
+.tip{background:#1a2540;border-radius:10px;padding:12px;font-size:13px;color:#cbd5e1;line-height:1.6}
+
+/* RANKING */
+.rank-card{background:#1e293b;border:1px solid #334155;border-radius:12px;padding:12px;margin-bottom:8px}
+.rank-card.me{border-color:#4338ca;background:#1a1f35}
+.rank-top{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px}
+.rank-left{display:flex;align-items:center;gap:10px}
+.rank-num{font-size:22px;font-weight:800;width:30px;text-align:center}
+.rank-name{font-size:15px;font-weight:700}
+.rank-name.me{color:#c7d2fe}
+.rank-sub{font-size:11px;color:#94a3b8}
+.rank-stats{display:grid;grid-template-columns:repeat(4,1fr);gap:4px}
+.rs{text-align:center;background:#0f172a;border-radius:8px;padding:5px 4px}
+.rs .rl{font-size:9px;color:#64748b}
+.rs .rv{font-size:14px;font-weight:700}
+
+.foot{margin-top:16px;background:#1e293b;border:1px solid #334155;border-radius:10px;padding:12px;font-size:11px;color:#94a3b8;text-align:center;line-height:1.7}
+</style>
+</head>
+<body>
+
+<h1>🏀 Yupanqui</h1>
+<p class="subtitle">Evolución individual del plantel</p>
+
+<div class="badges">
+  <span class="badge loss">P1 · 28/3 vs Villa Reconquista · L 34-72</span>
+  <span class="badge win">P2 · 3/5 vs Vaporcilindros · W 48-45 (OT)</span>
+  <span class="badge loss">P3 · 10/5 vs TDM Dunk Master · L 49-68</span>
+</div>
+
+<div class="tabs">
+  <button class="tab active" onclick="showTab('jugadores',this)">Jugadores</button>
+  <button class="tab" onclick="showTab('ranking',this)">Ranking</button>
+</div>
+
+<div id="jugadores" class="section active" id="cards-wrap"></div>
+<div id="ranking"   class="section"></div>
+
+<div class="foot">
+  "—" = no jugó ese partido &nbsp;·&nbsp; ⭐ = quien generó el reporte
+</div>
+
+<script>
+const GAMES = ["P1 · 28/3 vs VR","P2 · 3/5 vs Vapo","P3 · 10/5 vs TDM"];
+const GCOL  = ["#ef4444","#22c55e","#ef4444"];
+
+const PLAYERS = [
+  { name:"Veteikis R",   num:"33", pos:"Base/Escolta",   trend:"up",
+    games:[
+      {min:"25:25",pts:4, fg:11.1,ast:0,reb:2, stl:0,tov:2,pm:-26,eff:-9},
+      {min:"20:27",pts:8, fg:37.5,ast:0,reb:0, stl:0,tov:2,pm:-6, eff:0 },
+      {min:"35:15",pts:13,fg:40.0,ast:0,reb:8, stl:1,tov:1,pm:-9, eff:10},
+    ], note:"Mejor evolución del equipo. Triplicó sus puntos y estabilizó el tiro." },
+
+  { name:"Salinas Juan", num:"30", pos:"Interior", trend:"up",
+    games:[
+      null,
+      {min:"35:51",pts:13,fg:41.7,ast:0,reb:10,stl:0,tov:0,pm:-3, eff:11},
+      {min:"34:12",pts:9, fg:28.6,ast:3,reb:17,stl:6,tov:1,pm:-7, eff:19},
+    ], note:"17 rebotes y 6 robos en P3. Eficiencia 19. Jugador clave." },
+
+  { name:"Montalvo S",   num:"21", pos:"Alero", trend:"up",
+    games:[
+      {min:"14:45",pts:3,fg:33.3, ast:0,reb:1,stl:0,tov:1,pm:-12,eff:1},
+      {min:"16:09",pts:2,fg:100.0,ast:0,reb:0,stl:0,tov:0,pm:11, eff:2},
+      {min:"20:50",pts:5,fg:16.7, ast:1,reb:6,stl:0,tov:1,pm:-14,eff:6},
+    ], note:"Rebotes mejoró a 6 en P3. Puntos en alza con más minutos." },
+
+  { name:"Orosco F",     num:"1",  pos:"Escolta/Alero", trend:"up",
+    games:[
+      {min:"8:58", pts:4,fg:50.0,ast:0,reb:2,stl:0,tov:2,pm:-8,eff:2 },
+      null,
+      {min:"19:21",pts:8,fg:66.7,ast:2,reb:4,stl:2,tov:1,pm:-2,eff:13},
+    ], note:"67% de tiro en P3. Recuperó confianza." },
+
+  { name:"Avila A",      num:"3",  pos:"Escolta", trend:"down",
+    games:[
+      {min:"16:48",pts:9,fg:40.0,ast:0,reb:0,stl:0,tov:0,pm:-18,eff:3},
+      {min:"13:08",pts:5,fg:40.0,ast:0,reb:0,stl:0,tov:1,pm:11, eff:1},
+      null,
+    ], note:"2 partidos. Mantuvo 40% de tiro pero bajó producción." },
+
+  { name:"Valenzuela E", num:"0/8",pos:"Base", trend:"mixed",
+    games:[
+      null,
+      {min:"34:58",pts:8,fg:25.0,ast:0,reb:1,stl:0,tov:1,pm:-4, eff:0},
+      {min:"31:47",pts:7,fg:23.1,ast:3,reb:6,stl:2,tov:2,pm:-12,eff:6},
+    ], note:"Puntos similares, pero mejoró en asistencias, rebotes y robos en P3." },
+
+  { name:"Fernandez L",  num:"12", pos:"Alero", trend:"up",
+    games:[
+      {min:"18:09",pts:0,fg:0.0, ast:0,reb:2,stl:0,tov:1,pm:-22,eff:-1},
+      {min:"18:29",pts:7,fg:66.7,ast:0,reb:2,stl:0,tov:0,pm:14, eff:4 },
+      null,
+    ], note:"Salto de 0 a 7 pts con 67% de tiro en P2." },
+
+  { name:"Rostan M",     num:"6",  pos:"Interior", trend:"down",
+    games:[
+      {min:"23:40",pts:2,fg:14.3,ast:2,reb:4,stl:0,tov:2,pm:-18,eff:-2},
+      {min:"23:34",pts:0,fg:0.0, ast:0,reb:2,stl:0,tov:0,pm:-9, eff:-3},
+      null,
+    ], note:"Bajó en producción. Aporte principalmente defensivo." },
+
+  { name:"Fernandez F",  num:"94/15",pos:"Ala-pívot", trend:"mixed",
+    games:[
+      {min:"21:07",pts:0,fg:0.0,ast:0,reb:2,stl:0,tov:1,pm:-22,eff:-1},
+      {min:"25:28",pts:1,fg:0.0,ast:0,reb:6,stl:0,tov:0,pm:5,  eff:2 },
+      null,
+    ], note:"6 rebotes en P2. Impacto defensivo." },
+
+  { name:"Valencia A ⭐",num:"7/17",pos:"Escolta/Alero", trend:"mixed", me:true,
+    games:[
+      {min:"20:31",pts:8,fg:42.9,ast:0,reb:1,stl:0,tov:0,pm:-20,eff:2 },
+      {min:"31:59",pts:4,fg:6.2, ast:0,reb:4,stl:0,tov:0,pm:-9, eff:-8},
+      {min:"38:01",pts:7,fg:9.5, ast:5,reb:6,stl:2,tov:0,pm:-17,eff:0 },
+    ], note:"Rol creciente (20→32→38 min). Mejoró rebotes, asistencias y robos. Clave: mejorar selectividad en el tiro." },
+];
+
+const TREND = {
+  up:   {label:"↑ Mejora",cls:"up"},
+  down: {label:"↓ Baja",  cls:"down"},
+  mixed:{label:"~ Mixto", cls:"mixed"},
+};
+
+const charts={};
+function avg(a){const v=a.filter(x=>x!==null);return v.length?v.reduce((s,x)=>s+x,0)/v.length:null;}
+function ptsClass(v){return v===null?"na":v>=8?"hi":v>=4?"mid":"lo";}
+function pmColor(v){return v===null?"#94a3b8":v>0?"#22c55e":v<0?"#ef4444":"#94a3b8";}
+function effColor(v){return v===null?"#94a3b8":v>5?"#22c55e":v<0?"#ef4444":"#94a3b8";}
+
+// ── BUILD CARDS ──
+const wrap = document.getElementById("jugadores");
+PLAYERS.forEach((p,i)=>{
+  const t = TREND[p.trend];
+
+  const ptsBoxes = p.games.map((g,j)=>{
+    const v=g?g.pts:null;
+    return `<div class="pts-box"><div class="pts-lbl">P${j+1}</div><div class="pts-num ${ptsClass(v)}">${v!==null?v:"—"}</div></div>`;
+  }).join("");
+
+  // game rows for detail
+  const gameRows = p.games.map((g,j)=>{
+    if(!g) return `<div class="game-row"><div class="game-row-head"><span class="game-name" style="color:${GCOL[j]}">${GAMES[j]}</span><span style="color:#475569;font-size:13px">No jugó</span></div></div>`;
+    const pc=g.pts>=8?"#22c55e":g.pts>=4?"#f59e0b":"#ef4444";
+    return `<div class="game-row">
+      <div class="game-row-head">
+        <span class="game-name" style="color:${GCOL[j]}">${GAMES[j]}</span>
+        <span class="game-pts" style="color:${pc}">${g.pts} pts</span>
+      </div>
+      <div class="game-stats">
+        <div class="gs"><div class="gl">MIN</div><div class="gv">${g.min}</div></div>
+        <div class="gs"><div class="gl">FG%</div><div class="gv">${g.fg.toFixed(1)}%</div></div>
+        <div class="gs"><div class="gl">REB</div><div class="gv">${g.reb}</div></div>
+        <div class="gs"><div class="gl">AST</div><div class="gv">${g.ast}</div></div>
+        <div class="gs"><div class="gl">STL</div><div class="gv">${g.stl}</div></div>
+        <div class="gs"><div class="gl">TOV</div><div class="gv" style="color:${g.tov>1?"#ef4444":"inherit"}">${g.tov}</div></div>
+        <div class="gs"><div class="gl">+/-</div><div class="gv" style="color:${pmColor(g.pm)}">${g.pm}</div></div>
+        <div class="gs"><div class="gl">EFF</div><div class="gv" style="color:${effColor(g.eff)}">${g.eff}</div></div>
+      </div>
+    </div>`;
+  }).join("");
+
+  wrap.innerHTML += `
+  <div class="card${p.me?" me":""}" id="card-${i}" onclick="toggle(${i})">
+    <div class="card-top">
+      <div><div class="player-name${p.me?" me":""}">${p.name}</div><div class="player-pos">#${p.num} · ${p.pos}</div></div>
+      <div class="trend ${t.cls}">${t.label}</div>
+    </div>
+    <div class="pts-row">${ptsBoxes}</div>
+    <div class="note">${p.note}</div>
+  </div>
+  <div class="detail" id="detail-${i}">
+    <div class="detail-inner">
+      <div class="detail-name">${p.name}</div>
+      ${gameRows}
+      <div class="chart-pair" style="margin-top:14px">
+        <div><div class="chart-lbl">Puntos</div><canvas id="cpts-${i}"></canvas></div>
+        <div><div class="chart-lbl">FG %</div><canvas id="cfg-${i}"></canvas></div>
+      </div>
+      <div class="chart-section">
+        <div class="chart-lbl">Rebotes · Asistencias · Robos</div>
+        <canvas id="crab-${i}"></canvas>
+      </div>
+      <div class="tip">💡 ${p.note}</div>
+    </div>
+  </div>`;
+});
+
+function renderCharts(p,i){
+  const L=["P1","P2","P3"];
+  const pts=p.games.map(g=>g?g.pts:null);
+  const fg =p.games.map(g=>g?g.fg:null);
+  const reb=p.games.map(g=>g?g.reb:null);
+  const ast=p.games.map(g=>g?g.ast:null);
+  const stl=p.games.map(g=>g?g.stl:null);
+  const bo={responsive:true,plugins:{legend:{display:false}},scales:{x:{ticks:{color:"#94a3b8",font:{size:9}},grid:{color:"#1e293b"}},y:{ticks:{color:"#94a3b8",font:{size:9}},grid:{color:"#334155"},min:0}}};
+  ["pts","fg","rab"].forEach(k=>{if(charts[k+i]){charts[k+i].destroy();}});
+  charts["pts"+i]=new Chart(document.getElementById("cpts-"+i),{type:"line",data:{labels:L,datasets:[{data:pts,borderColor:"#f59e0b",backgroundColor:"#f59e0b33",pointBackgroundColor:"#f59e0b",borderWidth:2,pointRadius:5,spanGaps:false}]},options:bo});
+  charts["fg"+i] =new Chart(document.getElementById("cfg-"+i), {type:"line",data:{labels:L,datasets:[{data:fg, borderColor:"#3b82f6",backgroundColor:"#3b82f633",pointBackgroundColor:"#3b82f6",borderWidth:2,pointRadius:5,spanGaps:false}]},options:{...bo,scales:{...bo.scales,y:{...bo.scales.y,max:80}}}});
+  charts["rab"+i]=new Chart(document.getElementById("crab-"+i),{type:"bar", data:{labels:L,datasets:[{label:"Reb",data:reb,backgroundColor:"#f59e0b",borderRadius:4},{label:"Ast",data:ast,backgroundColor:"#3b82f6",borderRadius:4},{label:"Stl",data:stl,backgroundColor:"#22c55e",borderRadius:4}]},options:{...bo,plugins:{legend:{labels:{color:"#94a3b8",font:{size:10}}}}}});
+}
+
+function toggle(i){
+  const card=document.getElementById("card-"+i);
+  const det=document.getElementById("detail-"+i);
+  const was=det.classList.contains("open");
+  document.querySelectorAll(".detail").forEach(d=>d.classList.remove("open"));
+  document.querySelectorAll(".card").forEach(c=>c.classList.remove("open"));
+  if(!was){det.classList.add("open");card.classList.add("open");renderCharts(PLAYERS[i],i);setTimeout(()=>det.scrollIntoView({behavior:"smooth",block:"start"}),100);}
+}
+
+function showTab(id,btn){
+  document.querySelectorAll(".section").forEach(s=>s.classList.remove("active"));
+  document.querySelectorAll(".tab").forEach(t=>t.classList.remove("active"));
+  document.getElementById(id).classList.add("active");
+  btn.classList.add("active");
+}
+
+// ── RANKING ──
+const rankWrap = document.getElementById("ranking");
+const ranked = PLAYERS.map(p=>({
+  ...p,
+  pj: p.games.filter(g=>g).length,
+  pts:avg(p.games.map(g=>g?g.pts:null)),
+  reb:avg(p.games.map(g=>g?g.reb:null)),
+  ast:avg(p.games.map(g=>g?g.ast:null)),
+  eff:avg(p.games.map(g=>g?g.eff:null)),
+})).sort((a,b)=>b.pts-a.pts);
+
+ranked.forEach((r,i)=>{
+  const t=TREND[r.trend];
+  const rc=i<3?"#f59e0b":i<6?"#94a3b8":"#475569";
+  const ec=r.eff>4?"#22c55e":r.eff<0?"#ef4444":"#94a3b8";
+  rankWrap.innerHTML+=`
+  <div class="rank-card${r.me?" me":""}">
+    <div class="rank-top">
+      <div class="rank-left">
+        <div class="rank-num" style="color:${rc}">${i+1}</div>
+        <div><div class="rank-name${r.me?" me":""}">${r.name}</div><div class="rank-sub">#${r.num} · ${r.pos} · ${r.pj}/3 partidos</div></div>
+      </div>
+      <div class="trend ${t.cls}">${t.label}</div>
+    </div>
+    <div class="rank-stats">
+      <div class="rs"><div class="rl">Pts avg</div><div class="rv" style="color:#f59e0b">${r.pts.toFixed(1)}</div></div>
+      <div class="rs"><div class="rl">Reb avg</div><div class="rv">${r.reb.toFixed(1)}</div></div>
+      <div class="rs"><div class="rl">Ast avg</div><div class="rv">${r.ast.toFixed(1)}</div></div>
+      <div class="rs"><div class="rl">EFF avg</div><div class="rv" style="color:${ec}">${r.eff.toFixed(1)}</div></div>
+    </div>
+  </div>`;
+});
+</script>
+</body>
+</html>
